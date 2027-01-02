@@ -393,7 +393,10 @@ export function createSignalMap<K, V>(
 		snapshot() {
 			assertAlive(scope);
 			const result = new Map<K, V>();
-			for (const cell of cells.present) result.set(cell.id, cell.latest()!);
+			for (const cell of cells.present) {
+				assertAlive(cell.owner);
+				result.set(cell.id, cell.last!);
+			}
 			return result;
 		},
 	};
