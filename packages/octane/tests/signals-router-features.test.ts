@@ -167,6 +167,39 @@ describe('octane/router features', () => {
 		return { a, history, router: router! };
 	}
 
+	it('appends memory history and discards forward entries after going back', () => {
+		const history = createMemoryHistory('/home');
+		const entries = history.entries;
+		const state = { item: 1 };
+		const first = history.push('/first', state);
+		history.push('/second');
+		history.push('/third');
+		expect(entries).toEqual(['/home', '/first', '/second', '/third']);
+
+		const visited: string[] = [];
+		const stop = history.listen(() => visited.push(history.current().href));
+		history.go(-2);
+		expect(history.current()).toBe(first);
+		expect(history.current().state).toBe(state);
+		const branch = history.push('/branch');
+		expect(branch.index).toBe(2);
+		expect(history.entries).toBe(entries);
+		expect(entries).toEqual(['/home', '/first', '/branch']);
+
+		history.forward();
+		expect(history.current()).toBe(branch);
+		history.back();
+		expect(history.current()).toBe(first);
+		const replaced = history.replace('/first-edited', state);
+		expect(replaced.index).toBe(1);
+		history.forward();
+		expect(history.current()).toBe(branch);
+		stop();
+		history.back();
+		expect(history.current()).toBe(replaced);
+		expect(visited).toEqual(['/first', '/first', '/branch']);
+	});
+
 	it('reads JSON search values and preserves the same text when sent as strings', () => {
 		const text = {
 			query: 'new shoes',
