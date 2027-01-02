@@ -106,8 +106,13 @@ export function createMemoryHistory(initial = '/'): RouterHistory & {
 		push(href, state) {
 			index++;
 			const entry = { href, key: nextKey(), index, state };
-			stack.splice(index, stack.length, entry);
-			entries.splice(index, entries.length, href);
+			if (index === stack.length) {
+				stack.push(entry);
+				entries.push(href);
+			} else {
+				stack.splice(index, stack.length, entry);
+				entries.splice(index, entries.length, href);
+			}
 			return entry;
 		},
 		replace(href, state) {
